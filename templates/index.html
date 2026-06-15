@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="An elegant interactive dashboard for browsing Google Cloud BigQuery Release Notes, filtering by update types, and sharing specific updates on X (Twitter).">
+    <title>BigQuery Release Notes Explorer</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
+                    <path d="M3 5V19A9 3 0 0 0 21 19V5"></path>
+                    <path d="M3 12A9 3 0 0 0 21 12"></path>
+                </svg>
+                <div class="brand-text">
+                    <h1>BQ Explorer</h1>
+                    <span class="brand-tagline">Release Insights</span>
+                </div>
+            </div>
+
+            <div class="sidebar-content">
+                <div class="sidebar-card intro-card">
+                    <h3>About the App</h3>
+                    <p>Track, filter, and share Google Cloud BigQuery release updates instantly. Stay ahead with real-time Atom feed sync.</p>
+                </div>
+
+                <!-- Stats Panel -->
+                <div class="stats-panel">
+                    <h3 class="panel-title">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16">
+                            <line x1="18" y1="20" x2="18" y2="10"></line>
+                            <line x1="12" y1="20" x2="12" y2="4"></line>
+                            <line x1="6" y1="20" x2="6" y2="14"></line>
+                        </svg>
+                        Feed Statistics
+                    </h3>
+                    
+                    <div class="stat-grid">
+                        <div class="stat-item">
+                            <span class="stat-label">Total Days</span>
+                            <span id="stat-total-days" class="stat-value">-</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Total Notes</span>
+                            <span id="stat-total-notes" class="stat-value">-</span>
+                        </div>
+                        <div class="stat-item type-feature">
+                            <span class="stat-label">Features</span>
+                            <span id="stat-features" class="stat-value">-</span>
+                        </div>
+                        <div class="stat-item type-change">
+                            <span class="stat-label">Changes</span>
+                            <span id="stat-changes" class="stat-value">-</span>
+                        </div>
+                        <div class="stat-item type-deprecation">
+                            <span class="stat-label">Deprecations</span>
+                            <span id="stat-deprecations" class="stat-value">-</span>
+                        </div>
+                        <div class="stat-item type-other">
+                            <span class="stat-label">Others</span>
+                            <span id="stat-others" class="stat-value">-</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="sidebar-footer">
+                <p>Designed with premium aesthetics</p>
+                <p class="copyright">&copy; 2026 BQ Explorer</p>
+            </div>
+        </aside>
+
+        <!-- Main Dashboard Content -->
+        <main class="main-content">
+            <!-- Header Bar -->
+            <header class="header">
+                <div class="header-info">
+                    <h2>BigQuery Release Notes</h2>
+                    <div class="sync-status">
+                        <span class="status-indicator online"></span>
+                        <span id="sync-time-text">Syncing...</span>
+                    </div>
+                </div>
+
+                <div class="header-actions">
+                    <button id="btn-refresh" class="btn btn-primary btn-refresh" aria-label="Refresh release notes">
+                        <svg class="icon spinner-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path>
+                        </svg>
+                        <span>Refresh Notes</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Filters and Search Toolbar -->
+            <section class="toolbar-section">
+                <div class="search-box">
+                    <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <input type="text" id="search-input" placeholder="Search keywords (e.g. Gemini, Studio, columns)..." aria-label="Search release notes">
+                </div>
+
+                <div class="filter-controls">
+                    <div class="filter-pills" id="type-filters" role="group" aria-label="Filter by release type">
+                        <button class="pill active" data-filter="all">All Updates</button>
+                        <button class="pill" data-filter="feature">Features</button>
+                        <button class="pill" data-filter="change">Changes</button>
+                        <button class="pill" data-filter="deprecation">Deprecations</button>
+                        <button class="pill" data-filter="other">Others</button>
+                    </div>
+
+                    <div class="sort-control">
+                        <label for="sort-select">Sort:</label>
+                        <select id="sort-select" class="select-dropdown">
+                            <option value="newest">Newest First</option>
+                            <option value="oldest">Oldest First</option>
+                        </select>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Release Notes List Container -->
+            <section class="feed-section">
+                <!-- Loading State -->
+                <div id="feed-loading" class="state-container">
+                    <div class="spinner-large"></div>
+                    <p>Fetching latest updates from Google Cloud...</p>
+                </div>
+
+                <!-- Error State -->
+                <div id="feed-error" class="state-container hidden">
+                    <svg class="error-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2"></polygon>
+                        <line x1="12" y1="8" x2="12" y2="12"></line>
+                        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                    </svg>
+                    <h3>Failed to Load Feed</h3>
+                    <p id="error-message">Something went wrong while connecting to the server.</p>
+                    <button id="btn-retry" class="btn btn-outline">Try Again</button>
+                </div>
+
+                <!-- Empty State -->
+                <div id="feed-empty" class="state-container hidden">
+                    <svg class="empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="8" y1="12" x2="16" y2="12"></line>
+                    </svg>
+                    <h3>No Updates Found</h3>
+                    <p>Try modifying your search query or filter settings.</p>
+                </div>
+
+                <!-- Actual Feed List -->
+                <div id="feed-list" class="feed-list hidden">
+                    <!-- Javascript will inject entries here -->
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Twitter/X Share Draft Modal -->
+    <div id="tweet-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="modal-card">
+            <header class="modal-header">
+                <h3 id="modal-title">Draft Tweet</h3>
+                <button id="btn-close-modal" class="btn-close" aria-label="Close modal">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </header>
+            
+            <div class="modal-body">
+                <div class="modal-preview-card">
+                    <div class="preview-badge" id="modal-preview-badge">Feature</div>
+                    <div class="preview-date" id="modal-preview-date">June 15, 2026</div>
+                </div>
+
+                <div class="textarea-container">
+                    <textarea id="tweet-textarea" rows="6" maxlength="500" placeholder="What would you like to tweet?"></textarea>
+                    <div class="textarea-footer">
+                        <span id="char-counter" class="char-counter">0 / 280</span>
+                        <span id="char-warning" class="char-warning hidden">Exceeds recommended 280-character limit!</span>
+                    </div>
+                </div>
+                
+                <div class="tweet-tips">
+                    <strong>Tip:</strong> Keep it concise. Tweets under 280 characters can be posted directly on standard accounts.
+                </div>
+            </div>
+
+            <footer class="modal-footer">
+                <button id="btn-cancel-tweet" class="btn btn-outline">Cancel</button>
+                <button id="btn-post-tweet" class="btn btn-tweet">
+                    <!-- Twitter / X icon SVG -->
+                    <svg class="icon icon-x" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path>
+                    </svg>
+                    <span>Post to X</span>
+                </button>
+            </footer>
+        </div>
+    </div>
+
+    <!-- Custom JS -->
+    <script src="/static/js/main.js"></script>
+</body>
+</html>
